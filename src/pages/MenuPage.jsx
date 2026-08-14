@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Search, Plus, Pencil, Trash2, UtensilsCrossed } from 'lucide-react'
+import { useState, useRef } from 'react'
+import { Search, Plus, Pencil, Trash2, UtensilsCrossed, ImagePlus, ImageOff, X } from 'lucide-react'
 import { rp, roundTo } from '../lib/format'
 import { db } from '../lib/db'
 import { Modal, Empty, Notice, Spinner } from '../components/ui'
@@ -10,6 +10,19 @@ export default function MenuPage({ menu, setMenu, settings }) {
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const fileRef = useRef(null)
+
+  const pickPhoto = async (file) => {
+    if (!file) return
+    setUploading(true); setErr('')
+    try {
+      const url = await db.uploadMenuPhoto(file)
+      setEdit((s) => ({ ...s, imageUrl: url, replaced: s.replaced ?? s.imageUrl }))
+    } catch (e) { setErr(e.message) } finally { setUploading(false) }
+  }
+
+  const clearPhoto = () => setEdit((s) => ({ ...s, imageUrl: '', replaced: s.replaced ?? s.imageUrl }))
 
   const suggest = (v) => (v ? String(roundTo(Number(v) * (1 + settings.onlineMarkup / 100), 500)) : '')
 
@@ -21,6 +34,7 @@ export default function MenuPage({ menu, setMenu, settings }) {
       price: Number(edit.price) || 0,
       priceOnline: Number(edit.priceOnline) || Number(edit.price) || 0,
       active: edit.active,
+      imageUrl: edit.imageUrl || '',
     }
     try {
       if (edit.id) {
@@ -30,6 +44,7 @@ export default function MenuPage({ menu, setMenu, settings }) {
         const saved = await db.createMenu(item)
         setMenu((m) => [...m, saved])
       }
+      if (edit.replaced && edit.replaced !== item.imageUrl) db.deleteMenuPhoto(edit.replaced)
       setEdit(null)
     } catch (e) { setErr(e.message) } finally { setBusy(false) }
   }
@@ -43,6 +58,7 @@ export default function MenuPage({ menu, setMenu, settings }) {
     setBusy(true)
     try {
       await db.deleteMenu(del.id)
+      if (del.imageUrl) db.deleteMenuPhoto(del.imageUrl)
       setMenu((m) => m.filter((x) => x.id !== del.id))
       setDel(null)
     } catch (e) { setErr(e.message) } finally { setBusy(false) }
@@ -62,7 +78,7 @@ export default function MenuPage({ menu, setMenu, settings }) {
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 muted" />
             <input className="field" style={{ paddingLeft: 38 }} placeholder="Cari menu…" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-          <button className="btn btn-primary" onClick={() => setEdit({ id: null, name: '', cat: 'Makanan', price: '', priceOnline: '', active: true })}>
+          <button className="btn btn-primary" onClick={() => { setErr(''); setEdit({ id: null, name: '', cat: 'Makanan', price: '', priceOnline: '', active: true, imageUrl: '' }) }}>
             <Plus size={16} />Tambah menu
           </button>
         </div>
@@ -78,6 +94,7 @@ export default function MenuPage({ menu, setMenu, settings }) {
             <table className="w-full text-[14px]" style={{ minWidth: 640 }}>
               <thead>
                 <tr className="text-[11.5px] uppercase tracking-wider muted" style={{ background: 'var(--line-soft)' }}>
+                  <th className="text-left font-bold pl-4 py-2.5">Foto</th>
                   <th className="text-left font-bold px-4 py-2.5">Nama</th>
                   <th className="text-left font-bold px-4 py-2.5">Kategori</th>
                   <th className="text-right font-bold px-4 py-2.5">Harga toko</th>
@@ -89,6 +106,14 @@ export default function MenuPage({ menu, setMenu, settings }) {
               <tbody>
                 {rows.map((m) => (
                   <tr key={m.id} className="row-hover border-t hair">
+                    <td className="pl-4 py-2">
+                      <div className="rounded-lg overflow-hidden grid place-items-center"
+                        style={{ width: 44, height: 44, background: 'var(--line-soft)' }}>
+                        {m.imageUrl
+                          ? <img src={m.imageUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          : <ImageOff size={14} className="muted" />}
+                      </div>
+                    </td>
                     <td className="px-4 py-2.5 font-semibold">{m.name}</td>
                     <td className="px-4 py-2.5 muted">{m.cat}</td>
                     <td className="px-4 py-2.5 text-right num">{rp(m.price)}</td>
@@ -104,7 +129,7 @@ export default function MenuPage({ menu, setMenu, settings }) {
                     <td className="px-4 py-2.5">
                       <div className="flex gap-1.5 justify-end">
                         <button className="btn btn-sm btn-quiet"
-                          onClick={() => setEdit({ ...m, price: String(m.price), priceOnline: String(m.priceOnline) })}>
+                          onClick={() => { setErr(''); setEdit({ ...m, price: String(m.price), priceOnline: String(m.priceOnline) }) }}>
                           <Pencil size={13} />Ubah
                         </button>
                         <button className="btn btn-sm btn-danger" onClick={() => setDel(m)} aria-label={`Hapus ${m.name}`}><Trash2 size={13} /></button>
@@ -122,6 +147,32 @@ export default function MenuPage({ menu, setMenu, settings }) {
         {edit && (
           <>
             <div className="p-5 space-y-4">
+              <div>
+                <span className="label">Foto</span>
+                <div className="flex items-center gap-3.5">
+                  <div className="rounded-xl overflow-hidden grid place-items-center shrink-0 relative"
+                    style={{ width: 92, height: 92, background: 'var(--line-soft)', border: '1px solid var(--line)' }}>
+                    {uploading ? <Spinner /> : edit.imageUrl
+                      ? <img src={edit.imageUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      : <ImageOff size={18} className="muted" />}
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex gap-2">
+                      <button className="btn btn-sm btn-quiet" onClick={() => fileRef.current?.click()} disabled={uploading}>
+                        <ImagePlus size={14} />{edit.imageUrl ? 'Ganti foto' : 'Pilih foto'}
+                      </button>
+                      {edit.imageUrl && !uploading && (
+                        <button className="btn btn-sm btn-quiet" onClick={clearPhoto} aria-label="Hapus foto"><X size={14} /></button>
+                      )}
+                    </div>
+                    <p className="muted text-[12.5px]" style={{ maxWidth: 250 }}>
+                      Foto tampil di menu QR pelanggan. Gambar otomatis diperkecil sebelum diunggah.
+                    </p>
+                  </div>
+                  <input ref={fileRef} type="file" accept="image/*" hidden
+                    onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = '' }} />
+                </div>
+              </div>
               <div>
                 <span className="label">Nama menu</span>
                 <input className="field" autoFocus value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} placeholder="Nasi Goreng Spesial" />

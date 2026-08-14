@@ -1,5 +1,5 @@
 import {
-  LayoutGrid, ReceiptText, UtensilsCrossed, BarChart3, Settings2,
+  LayoutGrid, ReceiptText, UtensilsCrossed, BarChart3, Settings2, QrCode as QrIcon,
   Store, Bike, Wallet, QrCode, CreditCard, ArrowLeftRight, Smartphone,
 } from 'lucide-react'
 
@@ -27,6 +27,7 @@ export const NAV = [
   { id: 'kasir',      label: 'Kasir',      icon: LayoutGrid,      roles: ['owner', 'admin', 'employee'] },
   { id: 'transaksi',  label: 'Transaksi',  icon: ReceiptText,     roles: ['owner', 'admin', 'employee'] },
   { id: 'menu',       label: 'Menu',       icon: UtensilsCrossed, roles: ['owner', 'admin'] },
+  { id: 'qrmenu',     label: 'Menu QR',    icon: QrIcon,          roles: ['owner', 'admin'] },
   { id: 'laporan',    label: 'Laporan',    icon: BarChart3,       roles: ['owner', 'admin'] },
   { id: 'pengaturan', label: 'Pengaturan', icon: Settings2,       roles: ['owner'] },
 ]

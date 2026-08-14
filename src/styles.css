@@ -117,3 +117,20 @@ body{
 .sheet table{width:100%;border-collapse:collapse;font-size:11px}
 .sheet th,.sheet td{border-bottom:1px solid #ccc;padding:5px 4px;text-align:left}
 .sheet td.n,.sheet th.n{text-align:right;font-family:'IBM Plex Mono',monospace}
+
+/* kartu meja QR — 4 kartu per lembar A4, tinggal potong */
+.qrsheet{
+  width:210mm;height:297mm;display:grid;
+  grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
+}
+.qrcard{
+  border:1px dashed #B9B3A4;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3mm;padding:8mm;text-align:center;
+}
+.qrcard-eyebrow{
+  font-family:'IBM Plex Mono',monospace;font-size:8pt;letter-spacing:.14em;
+  color:#0E2E29;margin:0;
+}
+.qrcard-name{font-size:15pt;font-weight:800;letter-spacing:-.02em;margin:0;color:#16221F}
+.qrcard-img{width:52mm;height:52mm}
+.qrcard-url{font-family:'IBM Plex Mono',monospace;font-size:7pt;color:#6E7B76;margin:0;word-break:break-all}

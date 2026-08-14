@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { compressImage } from './image'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -51,6 +52,18 @@ export const normalizeMenu = (m) => ({
   price: m.price,
   priceOnline: m.price_online,
   active: m.active,
+  imageUrl: m.image_url || '',
+})
+
+const PHOTO_BUCKET = 'menu-photos'
+
+const menuPayload = (m) => ({
+  name: m.name,
+  category: m.cat,
+  price: m.price,
+  price_online: m.priceOnline,
+  active: m.active,
+  image_url: m.imageUrl || null,
 })
 
 export const db = {
@@ -96,15 +109,33 @@ export const db = {
     supabase.from('menu_items').select('*').order('category').order('name')
       .then(ok).then((r) => r.map(normalizeMenu)),
   createMenu: (m) =>
-    supabase.from('menu_items').insert({
-      name: m.name, category: m.cat, price: m.price, price_online: m.priceOnline, active: m.active,
-    }).select().single().then(ok).then(normalizeMenu),
+    supabase.from('menu_items').insert(menuPayload(m)).select().single().then(ok).then(normalizeMenu),
   updateMenu: (id, m) =>
-    supabase.from('menu_items').update({
-      name: m.name, category: m.cat, price: m.price, price_online: m.priceOnline, active: m.active,
-    }).eq('id', id).select().single().then(ok).then(normalizeMenu),
+    supabase.from('menu_items').update(menuPayload(m)).eq('id', id).select().single().then(ok).then(normalizeMenu),
   deleteMenu: (id) =>
     supabase.from('menu_items').delete().eq('id', id).then(ok),
+
+  /* --------------------------------------------------------- foto menu */
+  async uploadMenuPhoto(file) {
+    const blob = await compressImage(file)
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`
+    const { error } = await supabase.storage
+      .from(PHOTO_BUCKET)
+      .upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' })
+    if (error) throw new Error(error.message)
+    return supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl
+  },
+
+  /** Foto yatim hanya membebani penyimpanan, jadi dibersihkan saat diganti. */
+  async deleteMenuPhoto(url) {
+    if (!url) return
+    const path = url.split(`/${PHOTO_BUCKET}/`)[1]
+    if (!path) return
+    await supabase.storage.from(PHOTO_BUCKET).remove([decodeURIComponent(path)])
+  },
+
+  /* ------------------------------------------------------ menu publik */
+  publicMenu: () => supabase.rpc('public_menu').then(ok),
 
   /* --------------------------------------------------------- transaksi */
   async createTransaction({ channel, payment, customer, items, taxRate, paid }) {

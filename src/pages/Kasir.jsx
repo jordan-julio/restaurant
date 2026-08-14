@@ -167,9 +167,15 @@ export default function Kasir({ menu, settings, onSaved, onPrint }) {
                 const inCart = cart.find((x) => x.id === m.id)
                 return (
                   <button key={m.id} className="tile" data-in={!!inCart} onClick={() => add(m)}>
-                    <div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider muted">{m.cat}</span>
-                      <p className="font-semibold text-[14.5px] leading-snug mt-1">{m.name}</p>
+                    <div className="flex gap-2.5">
+                      {m.imageUrl && (
+                        <img src={m.imageUrl} alt="" loading="lazy" className="rounded-lg shrink-0"
+                          style={{ width: 40, height: 40, objectFit: 'cover' }} />
+                      )}
+                      <div className="min-w-0">
+                        <span className="text-[11px] font-bold uppercase tracking-wider muted">{m.cat}</span>
+                        <p className="font-semibold text-[14.5px] leading-snug mt-0.5">{m.name}</p>
+                      </div>
                     </div>
                     <div className="flex items-end justify-between mt-2">
                       <span className="num font-semibold text-[15px]">{rp(priceOf(m))}</span>

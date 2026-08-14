@@ -10,6 +10,11 @@ import MenuPage from './pages/MenuPage'
 import Transaksi from './pages/Transaksi'
 import Laporan from './pages/Laporan'
 import Pengaturan from './pages/Pengaturan'
+import QrMenu from './pages/QrMenu'
+import PublicMenu from './pages/PublicMenu'
+
+/** Satu-satunya halaman tanpa login: dibuka pelanggan lewat QR di meja. */
+const isPublicMenuRoute = () => window.location.pathname.replace(/\/+$/, '') === '/menu'
 
 export default function App() {
   const [session, setSession] = useState(null)
@@ -83,6 +88,8 @@ export default function App() {
       </div>
     )
   }
+
+  if (isPublicMenuRoute()) return <PublicMenu />
 
   if (!authReady) return <div className="min-h-screen grid place-items-center"><Spinner size={26} /></div>
   if (!session) return <Login />
@@ -196,6 +203,9 @@ export default function App() {
             {active === 'laporan' && (
               <Laporan settings={settings} onPrint={doPrint} refreshKey={refreshKey} />
             )}
+            {active === 'qrmenu' && (
+              <QrMenu settings={settings} onPrint={doPrint} />
+            )}
             {active === 'pengaturan' && (
               <Pengaturan settings={settings} setSettings={setSettings} profile={profile} />
             )}
@@ -205,8 +215,20 @@ export default function App() {
 
       {/* permukaan cetak */}
       <div id="print-root">
-        <style>{`@page{size:${printJob?.type === 'laporan' ? 'A4' : '80mm auto'};margin:${printJob?.type === 'laporan' ? '10mm' : '3mm'}}`}</style>
+        <style>{`@page{size:${printJob?.type === 'struk' ? '80mm auto' : 'A4'};margin:${printJob?.type === 'struk' ? '3mm' : printJob?.type === 'qr' ? '0' : '10mm'}}`}</style>
         {printJob?.type === 'struk' && <Slip tx={printJob.tx} settings={settings} />}
+        {printJob?.type === 'qr' && (
+          <div className="qrsheet">
+            {[0, 1, 2, 3].map((i) => (
+              <div className="qrcard" key={i}>
+                <p className="qrcard-eyebrow">PINDAI UNTUK LIHAT MENU</p>
+                <p className="qrcard-name">{printJob.name}</p>
+                <img src={printJob.png} alt="" className="qrcard-img" />
+                <p className="qrcard-url">{printJob.url}</p>
+              </div>
+            ))}
+          </div>
+        )}
         {printJob?.type === 'laporan' && (
           <div className="sheet">
             <h1 style={{ fontSize: 18, margin: 0 }}>{settings.name}</h1>
