@@ -45,7 +45,7 @@ export default function Login() {
           <div className="w-8 h-8 rounded-lg grid place-items-center" style={{ background: 'var(--kunyit)' }}>
             <UtensilsCrossed size={17} color="#2A1E00" />
           </div>
-          <span className="font-extrabold text-[17px] text-white tracking-tight">Kasir Warung</span>
+          <span className="font-extrabold text-[17px] text-white tracking-tight">Kasir Login</span>
         </div>
         <div>
           <p className="num text-[13px]" style={{ color: 'var(--kunyit)' }}>01 — CATAT · 02 — CETAK · 03 — REKAP</p>
@@ -67,7 +67,7 @@ export default function Login() {
             <div className="w-8 h-8 rounded-lg grid place-items-center" style={{ background: 'var(--kunyit)' }}>
               <UtensilsCrossed size={17} color="#2A1E00" />
             </div>
-            <span className="font-extrabold text-[17px] tracking-tight">Kasir Warung</span>
+            <span className="font-extrabold text-[17px] tracking-tight">Kasir</span>
           </div>
 
           <h2 className="font-bold text-[22px] tracking-tight">
@@ -88,7 +88,7 @@ export default function Login() {
             )}
             <div>
               <span className="label">Email</span>
-              <input type="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@warung.com" required autoComplete="username" />
+              <input type="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@email.com" required autoComplete="username" />
             </div>
             <div>
               <span className="label">Kata sandi</span>
@@ -108,7 +108,7 @@ export default function Login() {
             className="btn btn-quiet w-full mt-2.5"
             onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setErr(''); setMsg('') }}
           >
-            {mode === 'signin' ? 'Warung baru? Buat akun pemilik' : 'Sudah punya akun? Masuk'}
+            {mode === 'signin' ? 'Buat akun Pemilik Baru' : 'Sudah punya akun? Masuk'}
           </button>
 
           <p className="muted text-[12.5px] mt-6 text-center">

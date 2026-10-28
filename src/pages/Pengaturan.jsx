@@ -158,7 +158,7 @@ export default function Pengaturan({ settings, setSettings, profile }) {
               {!edit.id && (
                 <>
                   <div><span className="label">Email untuk masuk</span>
-                    <input type="email" className="field" value={edit.email} onChange={(e) => setEdit({ ...edit, email: e.target.value })} placeholder="rian@warung.com" /></div>
+                    <input type="email" className="field" value={edit.email} onChange={(e) => setEdit({ ...edit, email: e.target.value })} placeholder="test@email.com" /></div>
                   <div><span className="label">Kata sandi awal</span>
                     <input className="field" value={edit.password} onChange={(e) => setEdit({ ...edit, password: e.target.value })} placeholder="Minimal 6 karakter" /></div>
                 </>

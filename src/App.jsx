@@ -12,6 +12,8 @@ import Laporan from './pages/Laporan'
 import Pengaturan from './pages/Pengaturan'
 import QrMenu from './pages/QrMenu'
 import PublicMenu from './pages/PublicMenu'
+import { usePrinter } from './print/usePrinter'
+import PrinterSettings, { PrinterButton } from './print/PrinterSettings'
 
 /** Satu-satunya halaman tanpa login: dibuka pelanggan lewat QR di meja. */
 const isPublicMenuRoute = () => window.location.pathname.replace(/\/+$/, '') === '/menu'
@@ -25,6 +27,8 @@ export default function App() {
   const [loadErr, setLoadErr] = useState('')
   const [page, setPage] = useState('kasir')
   const [printJob, setPrintJob] = useState(null)
+  const [printerOpen, setPrinterOpen] = useState(false)
+  const printer = usePrinter()
   const [refreshKey, setRefreshKey] = useState(0)
   const [todaySum, setTodaySum] = useState({ n: 0, total: 0 })
 
@@ -69,8 +73,15 @@ export default function App() {
   const onSaved = () => { refreshToday(); setRefreshKey((k) => k + 1) }
 
   const doPrint = (job) => {
-    setPrintJob(job)
-    setTimeout(() => window.print(), 150)
+    const viaBrowser = () => {
+      setPrintJob(job)
+      setTimeout(() => window.print(), 150)
+    }
+    if (job.type === 'struk') return printer.receipt(job.tx, settings, viaBrowser)
+    if (job.type === 'laporan' && printer.config.reportsToThermal) {
+      return printer.report(job.data, settings, { from: job.from, to: job.to }, viaBrowser)
+    }
+    viaBrowser()
   }
 
   /* ------------------------------------------------------------ layar khusus */
